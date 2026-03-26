@@ -6,6 +6,83 @@ document.addEventListener('DOMContentLoaded', () => {
     const noRepeatToggle = document.getElementById('no-repeat-toggle');
     const btnReset = document.getElementById('btn-reset');
 
+    // --- Sound Effects Manager (Synthetic SE) ---
+    const SoundManager = {
+        ctx: null,
+
+        init() {
+            if (!this.ctx) {
+                this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (this.ctx.state === 'suspended') {
+                this.ctx.resume();
+            }
+        },
+
+        // ポロン！ (Evidence)
+        playEvidence() {
+            this.init();
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(440, this.ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(880, this.ctx.currentTime + 0.1);
+            gain.gain.setValueAtTime(0.1, this.ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.2);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start();
+            osc.stop(this.ctx.currentTime + 0.2);
+        },
+
+        // カチッ！ (Refute - 柔らかく)
+        playRefute() {
+            this.init();
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(400, this.ctx.currentTime);
+            osc.frequency.linearRampToValueAtTime(250, this.ctx.currentTime + 0.1);
+            gain.gain.setValueAtTime(0.05, this.ctx.currentTime);
+            gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.1);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start();
+            osc.stop(this.ctx.currentTime + 0.1);
+        },
+
+        // コトコト (Typewriter)
+        playTypeTick() {
+            this.init();
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(150 + Math.random() * 50, this.ctx.currentTime);
+            gain.gain.setValueAtTime(0.02, this.ctx.currentTime);
+            gain.gain.linearRampToValueAtTime(0, this.ctx.currentTime + 0.02);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start();
+            osc.stop(this.ctx.currentTime + 0.02);
+        },
+
+        // リセット音 (柔らかく)
+        playReset() {
+            this.init();
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(300, this.ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(600, this.ctx.currentTime + 0.15);
+            gain.gain.setValueAtTime(0.03, this.ctx.currentTime);
+            gain.gain.linearRampToValueAtTime(0, this.ctx.currentTime + 0.2);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start();
+            osc.stop(this.ctx.currentTime + 0.2);
+        }
+    };
+
     let evidences = [];
     let refutations = [];
     let readEvidences = new Set();
@@ -57,19 +134,20 @@ document.addEventListener('DOMContentLoaded', () => {
         if (isTyping) return;
         isTyping = true;
         shrimpImage.classList.add('talking');
-        
+
         // Clear previous timeouts
         clearTimeout(typeTimeout);
         clearTimeout(idleTimer);
-        
+
         let i = 0;
-        
+
         function typeChar() {
             if (i < text.length) {
                 evidenceText.innerHTML = text.substring(0, i + 1) + '<span class="caret"></span>';
+                if (Math.random() > 0.3) SoundManager.playTypeTick();
                 i++;
                 // Random typing speed for a slightly natural feel
-                let typeSpeed = Math.random() * 30 + 20; 
+                let typeSpeed = Math.random() * 30 + 20;
                 typeTimeout = setTimeout(typeChar, typeSpeed);
             } else {
                 // Done typing
@@ -79,12 +157,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 resetIdleTimer();
             }
         }
-        
+
         typeChar();
     }
 
     btnEvidence.addEventListener('click', () => {
         if (!isTyping && evidences.length > 0) {
+            SoundManager.playEvidence();
             let available = evidences;
             if (noRepeatToggle.checked) {
                 available = evidences.filter((_, index) => !readEvidences.has(index));
@@ -103,6 +182,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     btnRefute.addEventListener('click', () => {
         if (!isTyping && refutations.length > 0) {
+            SoundManager.playRefute();
             let available = refutations;
             if (noRepeatToggle.checked) {
                 available = refutations.filter((_, index) => !readRefutations.has(index));
@@ -122,6 +202,7 @@ document.addEventListener('DOMContentLoaded', () => {
     btnReset.addEventListener('click', () => {
         readEvidences.clear();
         readRefutations.clear();
+        SoundManager.playReset();
         if (!isTyping) {
             typeWriter("既読履歴をリセットしました。また最初から私に論破されたいんですか？相当な物好きですね。");
         }
