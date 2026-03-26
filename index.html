@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>エビデンスちゃん - 知的探求心と論破</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <meta name="description" content="知的探求心を満たしたい、論破されたいあなたへ。ポップで賢いエビが適当なエビデンスを提示します。">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Speech Bubble -->
+        <div class="speech-bubble">
+            <p id="evidence-text">何か知的な刺激が欲しいですか？<br>私がエビデンスを提示しましょう。</p>
+            <div class="bubble-tail"></div>
+        </div>
+
+        <!-- Shrimp Image -->
+        <div class="shrimp-container">
+            <img src="shrimp.png" alt="Smart Shrimp" class="shrimp-character">
+            <div class="glow-effect"></div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <button id="btn-evidence" class="primary-btn">エビデンスをください</button>
+            <button id="btn-refute" class="secondary-btn">論破してください</button>
+        </div>
+
+        <!-- Settings -->
+        <div class="settings">
+            <label class="toggle-switch">
+                <input type="checkbox" id="no-repeat-toggle">
+                <span class="slider"></span>
+                <span class="label-text">既読をスキップ</span>
+            </label>
+            <button id="btn-reset" class="tertiary-btn">既読リセット</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
